@@ -88,31 +88,43 @@
   function getMpvUrl(quality = '') {
     const data = btoa(window.location.href);
     const safe = data.replace(/\//g, "_").replace(/\+/g, "-").replace(/\=/g, "");
-    return `mpv://play/${safe}${quality ? ('/?quality=' + quality) : ''}`;
+    return `mpv-handler://play/${safe}${quality ? ('/?quality=' + quality) : ''}`;
   }
 
-  function handleClick(btn, quality = '') {
+function handleClick(btn, quality = '') {
     const mpvUrl = getMpvUrl(quality);
-    window.open(mpvUrl);
+
+    // Create an <a> element and simulate a click
+    const a = document.createElement('a');
+    a.href = mpvUrl;
+    a.target = "_self";        // ensures Firefox opens the protocol
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    // Pause the YouTube video
     document.querySelector('video')?.pause();
 
+    // Show toast
     showToast(`Launching in MPV ${quality ? `(${quality})` : ''}...`);
+  console.log('MPV Handler URL:', mpvUrl);
 
+    // Spinner effect
     if (!btn.querySelector('.spinner')) {
-      const spinner = document.createElement('span');
-      spinner.className = 'spinner';
-      btn.appendChild(spinner);
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner';
+        btn.appendChild(spinner);
     }
 
     const allButtons = document.querySelectorAll('.mpv-handler-btn');
     allButtons.forEach(b => b.disabled = true);
     setTimeout(() => {
-      allButtons.forEach(b => {
-        b.disabled = false;
-        b.querySelector('.spinner')?.remove();
-      });
+        allButtons.forEach(b => {
+            b.disabled = false;
+            b.querySelector('.spinner')?.remove();
+        });
     }, 10000);
-  }
+}
 
   function insertButtons() {
     const controls = document.querySelector('.ytp-left-controls');
@@ -183,3 +195,4 @@
   });
 
 })();
+
